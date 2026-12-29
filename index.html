@@ -15,13 +15,14 @@ try {
   else if (!window.isSecureContext || !crypto.subtle || !window.DecompressionStream) say('이 브라우저에서는 열 수 없습니다', '크롬, 사파리, 엣지를 최신 버전으로 업데이트한 뒤 다시 열어 주세요.')
   else if (!(await canAvif())) say('이 폰에서는 그림을 열 수 없습니다', '휴대폰과 브라우저를 최신 버전으로 업데이트한 뒤 다시 열어 주세요. 키우던 아이는 그대로 있습니다.')
   else {
-    const r = await fetch('game.bin?v=fa559354d3').catch(() => null)
+    const r = await fetch('game.bin?v=8baac32f78').catch(() => null)
     if (!r?.ok) say('불러오지 못했습니다', '인터넷 연결을 확인하고 새로고침해 주세요.')
     else {
       const buf = new Uint8Array(await r.arrayBuffer())
       const key = await crypto.subtle.importKey('raw', bytes(k.replace(/-/g, '+').replace(/_/g, '/') + '=='), 'AES-GCM', false, ['decrypt'])
       const unlock = (b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12))
-      const unzip = async (z) => JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
+      const plain = (z) => new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip')))
+      const unzip = async (z) => JSON.parse(await plain(z).text())
       const zip = await unlock(buf).catch(() => null)
       if (!zip) need()
       else {
@@ -35,6 +36,12 @@ try {
           const r = await fetch('hero-' + name + '.bin?v=' + heroes[name])
           if (!r.ok) throw new Error('hero ' + r.status)
           Object.assign(window.__art, show(await unzip(await unlock(new Uint8Array(await r.arrayBuffer())))))
+        }
+        const songs = {"egg":"8734e6129a","home":"5e0fb7ed11","night":"0706d91a46","village":"62c1df16f8","forest":"1fe84cf7b5","study":"3b664e7a33","star":"03df50fb2a","hunt":"d590f4cbdc","play":"55406546d9","festival":"dd77a4030d","story":"2229dfa25e","ending":"f1c2e0c72f"}
+        window.__loadMusic = async (id) => {
+          const r = await fetch('music-' + id + '.bin?v=' + songs[id])
+          if (!r.ok) throw new Error('music ' + r.status)
+          return plain(await unlock(new Uint8Array(await r.arrayBuffer()))).arrayBuffer()
         }
         document.title = 'My Little World'
         document.head.append(Object.assign(document.createElement('link'), { rel: 'icon', href: url(g.icon, 'image/svg+xml') }), Object.assign(document.createElement('style'), { textContent: g.css }))
