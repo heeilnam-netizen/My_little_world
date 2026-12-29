@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6e4ef"><title>초대 전용</title>
+<style id="gs">html,body{height:100%;margin:0;background:#f6e4ef;color:#4c3a5e;font:500 17px/1.6 system-ui,"Malgun Gothic",sans-serif}#gate{min-height:100%;display:grid;place-content:center;text-align:center;padding:24px;box-sizing:border-box}#gate h1{font-size:26px;margin:0 0 8px}#gate p{margin:0;max-width:26em;word-break:keep-all}</style></head>
+<body><div id="gate" role="status"><h1>여는 중…</h1><p></p></div><noscript>JavaScript를 켜 주세요.</noscript>
+<script type="module">
+const say = (h, p) => { document.querySelector('#gate h1').textContent = h; document.querySelector('#gate p').textContent = p }
+const need = () => say('초대 링크가 필요합니다', '받은 링크 전체를 그대로 열어 주세요. 링크 뒷부분이 잘리면 열리지 않습니다.')
+const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
+const canAvif = () => new Promise((done) => { const i = new Image(); i.onload = () => done(i.width === 1); i.onerror = () => done(false); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxgimo=' })
+let open = false
+addEventListener('hashchange', () => { if (!open) location.reload() })
+try {
+  const k = location.hash.slice(1)
+  if (!/^[\w-]{22}$/.test(k)) need()
+  else if (!window.isSecureContext || !crypto.subtle || !window.DecompressionStream) say('이 브라우저에서는 열 수 없습니다', '크롬, 사파리, 엣지를 최신 버전으로 업데이트한 뒤 다시 열어 주세요.')
+  else if (!(await canAvif())) say('이 폰에서는 그림을 열 수 없습니다', '휴대폰과 브라우저를 최신 버전으로 업데이트한 뒤 다시 열어 주세요. 키우던 아이는 그대로 있습니다.')
+  else {
+    const r = await fetch('game.bin?v=fa559354d3').catch(() => null)
+    if (!r?.ok) say('불러오지 못했습니다', '인터넷 연결을 확인하고 새로고침해 주세요.')
+    else {
+      const buf = new Uint8Array(await r.arrayBuffer())
+      const key = await crypto.subtle.importKey('raw', bytes(k.replace(/-/g, '+').replace(/_/g, '/') + '=='), 'AES-GCM', false, ['decrypt'])
+      const unlock = (b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12))
+      const unzip = async (z) => JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
+      const zip = await unlock(buf).catch(() => null)
+      if (!zip) need()
+      else {
+        const g = await unzip(zip)
+        const url = (body, type) => URL.createObjectURL(new Blob([body], { type }))
+        open = true
+        const show = (art) => Object.fromEntries(Object.entries(art).map(([name, [type, body]]) => [name, url(bytes(body), type)]))
+        window.__art = show(g.art)
+        const heroes = {"earth_angel":"1adfda3fe3","earth_clockwork":"8d7bf50a48","earth_demon":"c485f6d39f","earth_dokkaebi":"2abf368bc2","earth_dragon":"ba7cb30226","earth_elf":"ef8b17ad4a","earth_fairy":"a735f2da48","earth_mermaid":"27576bf4a3","fire_angel":"afab9a56de","fire_clockwork":"75c9860b4c","fire_demon":"0c3c7fd4a8","fire_dokkaebi":"b15bf490f9","fire_dragon":"f72eef7595","fire_elf":"d2d7060ac8","fire_fairy":"a0aaaf522e","fire_mermaid":"56caeb98b0","snow_angel":"9ae4a869b8","snow_clockwork":"866f6f8cfa","snow_demon":"9f1a982461","snow_dokkaebi":"3bf941d3d0","snow_dragon":"a15dbc5135","snow_elf":"f558e9d27d","snow_fairy":"21ae40159f","snow_mermaid":"1029df5845","star_angel":"8dce2664b3","star_clockwork":"282a4f03ca","star_demon":"de45bcb801","star_dokkaebi":"f8b636035f","star_dragon":"c6fad937f0","star_elf":"bec0ae1500","star_fairy":"382bb31988","star_mermaid":"93cf9a799c","wind_angel":"6a37a03a5b","wind_clockwork":"fba95bdf92","wind_demon":"30d6949c7e","wind_dokkaebi":"c95fc53c46","wind_dragon":"2ebfaf99b2","wind_elf":"256045150b","wind_fairy":"2c5817563c","wind_mermaid":"1281c378ec"}
+        window.__loadHero = async (name) => {
+          const r = await fetch('hero-' + name + '.bin?v=' + heroes[name])
+          if (!r.ok) throw new Error('hero ' + r.status)
+          Object.assign(window.__art, show(await unzip(await unlock(new Uint8Array(await r.arrayBuffer())))))
+        }
+        document.title = 'My Little World'
+        document.head.append(Object.assign(document.createElement('link'), { rel: 'icon', href: url(g.icon, 'image/svg+xml') }), Object.assign(document.createElement('style'), { textContent: g.css }))
+        document.querySelector('#gs').remove()
+        document.body.innerHTML = '<div id="root"></div>'
+        await import(url(g.js, 'text/javascript'))
+      }
+    }
+  }
+} catch (e) { console.error(e); if (document.querySelector('#gate')) say('실행하지 못했습니다', '새로고침해 주세요.') }
+</script></body></html>
