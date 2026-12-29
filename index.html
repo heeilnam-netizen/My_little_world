@@ -15,7 +15,7 @@ try {
   else if (!window.isSecureContext || !crypto.subtle || !window.DecompressionStream) say('이 브라우저에서는 열 수 없습니다', '크롬, 사파리, 엣지를 최신 버전으로 업데이트한 뒤 다시 열어 주세요.')
   else if (!(await canAvif())) say('이 폰에서는 그림을 열 수 없습니다', '휴대폰과 브라우저를 최신 버전으로 업데이트한 뒤 다시 열어 주세요. 키우던 아이는 그대로 있습니다.')
   else {
-    const r = await fetch('game.bin?v=8baac32f78').catch(() => null)
+    const r = await fetch('game.bin?v=7535cf5c16').catch(() => null)
     if (!r?.ok) say('불러오지 못했습니다', '인터넷 연결을 확인하고 새로고침해 주세요.')
     else {
       const buf = new Uint8Array(await r.arrayBuffer())
@@ -31,13 +31,13 @@ try {
         open = true
         const show = (art) => Object.fromEntries(Object.entries(art).map(([name, [type, body]]) => [name, url(bytes(body), type)]))
         window.__art = show(g.art)
-        const heroes = {"earth_angel":"1adfda3fe3","earth_clockwork":"8d7bf50a48","earth_demon":"c485f6d39f","earth_dokkaebi":"2abf368bc2","earth_dragon":"ba7cb30226","earth_elf":"ef8b17ad4a","earth_fairy":"a735f2da48","earth_mermaid":"27576bf4a3","fire_angel":"afab9a56de","fire_clockwork":"75c9860b4c","fire_demon":"0c3c7fd4a8","fire_dokkaebi":"b15bf490f9","fire_dragon":"f72eef7595","fire_elf":"d2d7060ac8","fire_fairy":"a0aaaf522e","fire_mermaid":"56caeb98b0","snow_angel":"9ae4a869b8","snow_clockwork":"866f6f8cfa","snow_demon":"9f1a982461","snow_dokkaebi":"3bf941d3d0","snow_dragon":"a15dbc5135","snow_elf":"f558e9d27d","snow_fairy":"21ae40159f","snow_mermaid":"1029df5845","star_angel":"8dce2664b3","star_clockwork":"282a4f03ca","star_demon":"de45bcb801","star_dokkaebi":"f8b636035f","star_dragon":"c6fad937f0","star_elf":"bec0ae1500","star_fairy":"382bb31988","star_mermaid":"93cf9a799c","wind_angel":"6a37a03a5b","wind_clockwork":"fba95bdf92","wind_demon":"30d6949c7e","wind_dokkaebi":"c95fc53c46","wind_dragon":"2ebfaf99b2","wind_elf":"256045150b","wind_fairy":"2c5817563c","wind_mermaid":"1281c378ec"}
+        const heroes = {"earth_angel":"c94a5d40be","earth_clockwork":"49b9ce9953","earth_demon":"bbcf664780","earth_dokkaebi":"f4fafaa981","earth_dragon":"fc1b470eec","earth_elf":"85a614c0ba","earth_fairy":"34c781c9e3","earth_mermaid":"07e2c06188","fire_angel":"6bd4fa63bc","fire_clockwork":"2111e49bdb","fire_demon":"dd1906b33b","fire_dokkaebi":"ef976dc7f4","fire_dragon":"7d53834249","fire_elf":"cec74ef528","fire_fairy":"461e984c12","fire_mermaid":"5660b007bb","snow_angel":"b0a98cc6c7","snow_clockwork":"3bc8e86ea8","snow_demon":"7e88572082","snow_dokkaebi":"9df6708ec7","snow_dragon":"f82df12f77","snow_elf":"10776e0632","snow_fairy":"8c66fe71a9","snow_mermaid":"3a1c61ff08","star_angel":"d548b5d049","star_clockwork":"7119e92b5e","star_demon":"29996db4df","star_dokkaebi":"e1a5ee0b90","star_dragon":"c11653c4ca","star_elf":"62620f638d","star_fairy":"2ee1d216a1","star_mermaid":"86cfd6d807","wind_angel":"b959f1ce2c","wind_clockwork":"bde09f3004","wind_demon":"9fe7b4a910","wind_dokkaebi":"33f3c62643","wind_dragon":"231d39efd2","wind_elf":"7655b031c1","wind_fairy":"79f0890593","wind_mermaid":"48dfda2a25"}
         window.__loadHero = async (name) => {
           const r = await fetch('hero-' + name + '.bin?v=' + heroes[name])
           if (!r.ok) throw new Error('hero ' + r.status)
           Object.assign(window.__art, show(await unzip(await unlock(new Uint8Array(await r.arrayBuffer())))))
         }
-        const songs = {"egg":"8734e6129a","home":"5e0fb7ed11","night":"0706d91a46","village":"62c1df16f8","forest":"1fe84cf7b5","study":"3b664e7a33","star":"03df50fb2a","hunt":"d590f4cbdc","play":"55406546d9","festival":"dd77a4030d","story":"2229dfa25e","ending":"f1c2e0c72f"}
+        const songs = {"egg":"8734e6129a","home":"5e0fb7ed11","night":"0706d91a46","village":"62c1df16f8","forest":"1fe84cf7b5","study":"3b664e7a33","star":"03df50fb2a","hunt":"d590f4cbdc","play":"55406546d9","festival":"dd77a4030d","story":"2229dfa25e","ending":"9db1d67298"}
         window.__loadMusic = async (id) => {
           const r = await fetch('music-' + id + '.bin?v=' + songs[id])
           if (!r.ok) throw new Error('music ' + r.status)
